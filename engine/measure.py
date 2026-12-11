@@ -118,7 +118,7 @@ def _section(paras, sect):
             "excerpt": "\n".join(m["text"] for m in ms)[:1500]}
 def run(docs_dir, data_dir):
     lp = Path(data_dir) / "ledger" / "events.jsonl"
-    spec = json.loads((Path("baselines") / "shapes.json").read_text(encoding="utf-8"))
+    spec = json.loads((Path(__file__).resolve().parent.parent / "baselines" / "shapes.json").read_text(encoding="utf-8"))
     seen = {(e.get("detail") or {}).get("sha256") for e in ledger.read(lp) if e["type"] == "measured"}
     pending = []
     for docx in sorted(Path(docs_dir).glob("*.docx")):
