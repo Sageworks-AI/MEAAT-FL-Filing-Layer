@@ -3,13 +3,16 @@
     python filing/py/router.py check     validate every object; exit 1 with a list on failure
     python filing/py/router.py compile   check, then write filing/dist/manifest.json
     python filing/py/router.py digest    print the manifest digest of the objects (for CI parity)
+    python filing/py/router.py bundle    write filing/dist/meaat-filing.browser.mjs (run compile first)
 
 Standard library plus 'jsonschema'. Objects are defined once, in JSON, under
 filing/objects/; this router never keeps its own copy of them.
 """
 
+import datetime
 import hashlib
 import json
+import re
 import sys
 from pathlib import Path
 
@@ -182,11 +185,134 @@ def _report(failures):
             print(f"  {rel}: {p}", file=sys.stderr)
 
 
+# ---------------------------------------------------------------- bundle --
+# One-file browser build: the JavaScript filing SDK and arrange() joined into a
+# single module with every object and the manifest embedded. The client copies
+# it byte-for-byte into its vendor/ folder: no build step, no server.
+
+JS = FILING / "js"
+BUNDLE = DIST / "meaat-filing.browser.mjs"
+BUNDLE_FORMAT_LINE = "// MEAAT filing layer — browser build (format meaat-filing-browser v1)"
+HEADER_LINES = 6
+SIBLING_IMPORT = re.compile(r"^import\s*\{[^}]*\}\s*from\s*'\./filing-sdk\.js';\n", re.M)
+FORBIDDEN = (re.compile(r"\bimport\b"), re.compile(r"node:"))
+
+OPEN_FILING = """
+/** The filing layer in one call: objects, manifest, layout(paper, scale) and arrange(card, scale). */
+export function openFiling() {
+  const list = Object.values(OBJECTS);
+  const layout = (paper, scale) => getLayout(list, paper, scale);
+  return Object.freeze({
+    objects: OBJECTS,
+    manifest: MANIFEST,
+    layout,
+    async arrange(card, scale) {
+      const type = card && card.type;
+      const found = layout(type, scale);
+      if (!found) return { ok: false, errors: ['[C-UNKNOWN] no filing layout for ' + type + ' at scale ' + scale] };
+      return arrange(card, found);
+    },
+  });
+}
+"""
+
+
+def bundle_body(loaded, manifest):
+    """The bundle text below the header."""
+    sdk = (JS / "filing-sdk.js").read_text(encoding="utf-8")
+    arr = (JS / "arrange.js").read_text(encoding="utf-8")
+    arr, n = SIBLING_IMPORT.subn("", arr)
+    if n != 1:
+        raise ValueError("arrange.js: expected exactly one line taking names from ./filing-sdk.js")
+    objects = {obj["id"]: obj for _, _, obj in loaded}
+    parts = [
+        "// ---- filing/js/filing-sdk.js ----\n", sdk.rstrip("\n") + "\n\n",
+        "// ---- filing/js/arrange.js ----\n", arr.rstrip("\n") + "\n\n",
+        "// ---- filing objects (canonical JSON, keyed by manifest id) and manifest ----\n",
+        "export const OBJECTS = " + canonical_json(objects) + ";\n",
+        "export const MANIFEST = " + canonical_json(manifest) + ";\n",
+        OPEN_FILING,
+    ]
+    return "".join(parts)
+
+
+def forbidden_problems(text):
+    problems = []
+    for pattern in FORBIDDEN:
+        for m in pattern.finditer(text):
+            line = text.count("\n", 0, m.start()) + 1
+            problems.append(f"line {line}: '{m.group(0)}' is not allowed in the browser bundle")
+    return problems
+
+
+def split_bundle(text):
+    """Returns (header lines, body) of a bundle text."""
+    lines = text.split("\n")
+    header = lines[:HEADER_LINES]
+    body = "\n".join(lines[HEADER_LINES:])
+    return header, body
+
+
+def header_value(header, name):
+    prefix = f"// {name}: "
+    for line in header:
+        if line.startswith(prefix):
+            return line[len(prefix):]
+    return None
+
+
+def build_bundle(out_path=BUNDLE):
+    """Builds the bundle; returns (path, body_sha256, size) or raises ValueError."""
+    loaded, failures = check_all()
+    if failures:
+        _report(failures)
+        raise ValueError("objects do not check")
+    manifest = build_manifest(loaded)
+    committed = DIST / "manifest.json"
+    if not committed.exists() or load_json(committed) != manifest:
+        raise ValueError("filing/dist/manifest.json is missing or stale: run `python filing/py/router.py compile` first")
+    body = bundle_body(loaded, manifest)
+    problems = forbidden_problems(body)
+    if problems:
+        raise ValueError("; ".join(problems))
+    body_sha = sha256_hex(body)
+    built = None
+    out_path = Path(out_path)
+    if out_path.exists():  # same body as before: keep its build date, so a rebuild is byte-identical
+        old_header, old_body = split_bundle(out_path.read_text(encoding="utf-8"))
+        if sha256_hex(old_body) == body_sha and header_value(old_header, "body sha256") == body_sha:
+            built = header_value(old_header, "built")
+    if built is None:
+        built = datetime.datetime.now(datetime.timezone.utc).replace(microsecond=0).isoformat().replace("+00:00", "Z")
+    header = [
+        BUNDLE_FORMAT_LINE,
+        f"// manifest digest: {manifest['digest']}",
+        f"// built: {built}",
+        f"// body sha256: {body_sha}",
+        "// Do not edit by hand. Rebuild with: python filing/py/router.py bundle.",
+        "// Copy byte-for-byte into the client's vendor/.",
+    ]
+    assert len(header) == HEADER_LINES
+    text = "\n".join(header) + "\n" + body
+    out_path.parent.mkdir(parents=True, exist_ok=True)
+    with open(out_path, "w", encoding="utf-8", newline="\n") as f:
+        f.write(text)
+    return out_path, body_sha, len(text.encode("utf-8"))
+
+
 def main(argv):
     cmd = argv[1] if len(argv) > 1 else ""
-    if cmd not in ("check", "compile", "digest"):
+    if cmd not in ("check", "compile", "digest", "bundle"):
         print(__doc__.strip(), file=sys.stderr)
         return 2
+    if cmd == "bundle":
+        try:
+            path, body_sha, size = build_bundle(Path(argv[2]) if len(argv) > 2 else BUNDLE)
+        except ValueError as e:
+            print(f"filing bundle FAILED: {e}", file=sys.stderr)
+            return 1
+        print(f"wrote {path}: {size} bytes, body sha256 {body_sha}")
+        return 0
     loaded, failures = check_all()
     if failures:
         _report(failures)

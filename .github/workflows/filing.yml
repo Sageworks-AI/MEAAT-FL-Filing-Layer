@@ -18,11 +18,14 @@ jobs:
       - run: pip install jsonschema==4.23.0
       - run: python filing/py/router.py check
       - run: python filing/py/router.py compile
+      - run: python filing/py/router.py bundle
+      - name: Committed manifest and browser bundle must be current
+        run: git diff --exit-code filing/dist/
       - run: python -m unittest discover -s filing/py -p 'test_*.py' -v
       - uses: actions/setup-node@v4
         with:
           node-version: '20'
-      - run: node --test filing/js/
+      - run: node --test filing/js/*.test.js
       - name: Python and JavaScript digests must match
         run: |
           py=$(python filing/py/router.py digest)
