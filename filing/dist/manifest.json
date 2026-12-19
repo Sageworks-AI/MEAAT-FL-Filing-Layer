@@ -1,0 +1,73 @@
+{
+  "format": "meaat-filing-manifest",
+  "version": 1,
+  "objects": [
+    {
+      "id": "client-a.balance_sheet.month",
+      "kind": "paper_layout",
+      "file": "objects/client-a/balance_sheet.month.json",
+      "sha256": "7da10555825bf0c0888594f6f1f83b10dbe9d3ab9aef82b4369a6fda0446e12e"
+    },
+    {
+      "id": "client-a.balance_sheet.year",
+      "kind": "paper_layout",
+      "file": "objects/client-a/balance_sheet.year.json",
+      "sha256": "f152b09cab3b55c0e6723d9c36030a4db19f86917265639576a6cee4e1bb6946"
+    },
+    {
+      "id": "client-a.band.candles-tuesday",
+      "kind": "band",
+      "file": "objects/client-a/bands.example.json",
+      "sha256": "036fa5dd09454283c8840c720103aa41ba5ffdfb67cd66e79aa3cc729d623fd3"
+    },
+    {
+      "id": "client-a.cash_flow.month",
+      "kind": "paper_layout",
+      "file": "objects/client-a/cash_flow.month.json",
+      "sha256": "b89d498fa3f297cca4983a1ce992d7b81a2c832d0f045de57cc96fe23c0ba73d"
+    },
+    {
+      "id": "client-a.charts",
+      "kind": "charts",
+      "file": "objects/client-a/charts.json",
+      "sha256": "7f9f655bcb293319c140bf3410a178c0c84b81a2775fba6219f1f84e7b459623"
+    },
+    {
+      "id": "client-a.income_statement.month",
+      "kind": "paper_layout",
+      "file": "objects/client-a/income_statement.month.json",
+      "sha256": "43ebdfb84e089a8c403129f07d5d683462ce4bd9990368aae606676676d655cc"
+    },
+    {
+      "id": "client-a.income_statement.year",
+      "kind": "paper_layout",
+      "file": "objects/client-a/income_statement.year.json",
+      "sha256": "478de650b6ef426fc7c8215e1847dd2b3bbc240d39d4a77549e0ec9a6630132d"
+    },
+    {
+      "id": "client-a.receipt",
+      "kind": "paper_layout",
+      "file": "objects/client-a/receipt.json",
+      "sha256": "ab92b198813203dbe6d5be89073ccd5e200266b9e17a44e92c6cdb839ff066df"
+    },
+    {
+      "id": "client-a.relations",
+      "kind": "relations",
+      "file": "objects/client-a/relations.json",
+      "sha256": "3ece8db5ed293984b4fd8cc4340ecae2b96d63f5708ae384544c3660ec8a38a3"
+    },
+    {
+      "id": "client-a.trace.lanes",
+      "kind": "trace_lanes",
+      "file": "objects/client-a/trace.lanes.json",
+      "sha256": "5130a6ff588817e20f5faca8109eec059bbdb4625828a6d5ba7626d88384f01e"
+    },
+    {
+      "id": "client-a.trial_balance.month",
+      "kind": "paper_layout",
+      "file": "objects/client-a/trial_balance.month.json",
+      "sha256": "296ea55507c65954b8e43c4e528f7f8bb0b752d77b87b36d21f1a0e663dba539"
+    }
+  ],
+  "digest": "a02caa0921abb02ddee77e324083381fba662bc7e3182a8664bda8266975e714"
+}

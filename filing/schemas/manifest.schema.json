@@ -1,0 +1,29 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "manifest.schema.json",
+  "title": "Filing manifest",
+  "description": "Written by `python filing/py/router.py compile`. Each sha256 is of the object's canonical JSON (keys sorted, no spaces, UTF-8, integers only). digest = sha256 of the objects' sha256 values, sorted, joined with a newline.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["format", "version", "objects", "digest"],
+  "properties": {
+    "format": { "const": "meaat-filing-manifest" },
+    "version": { "const": 1 },
+    "objects": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["id", "kind", "file", "sha256"],
+        "properties": {
+          "id": { "type": "string", "minLength": 1 },
+          "kind": { "enum": ["paper_layout", "trace_lanes", "charts", "band", "relations"] },
+          "file": { "type": "string", "pattern": "^objects/.+\\.json$" },
+          "sha256": { "type": "string", "pattern": "^[0-9a-f]{64}$" }
+        }
+      }
+    },
+    "digest": { "type": "string", "pattern": "^[0-9a-f]{64}$" }
+  }
+}

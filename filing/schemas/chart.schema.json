@@ -1,0 +1,45 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "chart.schema.json",
+  "title": "Chart views",
+  "description": "A file of chart views. Each view ($defs/chart_view) says what is on each axis and how each series is styled. Data only: the client draws.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["id", "charts"],
+  "properties": {
+    "id": { "type": "string", "pattern": "^[a-z0-9][a-z0-9_.-]*$" },
+    "note": { "type": "string" },
+    "charts": {
+      "type": "array",
+      "minItems": 1,
+      "items": { "$ref": "#/$defs/chart_view" }
+    }
+  },
+  "$defs": {
+    "chart_view": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "kind", "x", "y", "series"],
+      "properties": {
+        "id": { "type": "string", "minLength": 1 },
+        "note": { "type": "string" },
+        "kind": { "enum": ["balance_over_time", "date_money", "date_items", "plan_actual"] },
+        "x": { "enum": ["day", "week", "month"] },
+        "y": { "enum": ["money", "count"] },
+        "series": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["id", "style"],
+            "properties": {
+              "id": { "type": "string", "minLength": 1 },
+              "style": { "enum": ["actual", "planned", "debit", "credit"] }
+            }
+          }
+        }
+      }
+    }
+  }
+}

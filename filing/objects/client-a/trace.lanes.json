@@ -1,0 +1,23 @@
+{
+  "id": "client-a.trace.lanes",
+  "note": "Lanes in the order the engine returns for trails.trace({ seq: 6 }) (24 nodes, 24 links in the capture). Every link the engine returns has kind 'derived'; link_kinds lists its 'basis' values seen in the capture. 'same_account' links appear only with follow: 'account'.",
+  "lanes": [
+    "Assets",
+    "Liabilities",
+    "Equity",
+    "Income",
+    "Expenses"
+  ],
+  "node_colour": {
+    "by": "side",
+    "sides": [
+      "debit",
+      "credit"
+    ]
+  },
+  "link_kinds": [
+    "same_entry",
+    "reversal",
+    "same_ref"
+  ]
+}

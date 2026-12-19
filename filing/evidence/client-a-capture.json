@@ -1,0 +1,371 @@
+{
+  "format": "meaat-filing-evidence",
+  "version": 1,
+  "source": {
+    "client": "Sageworks-AI/MEAAT-CA-MindsEye-Account-Audit-Trail-Client-Access",
+    "fixture": "fixtures/tuck-shop-april-2026.bundle.json",
+    "head": {
+      "seq": 17,
+      "hash": "45080542b2ab6f376aba3a3e1c81006df2ba8ad0556db03397ac41fdd5a1ea53"
+    },
+    "query": {
+      "asOf": "2026-04-30",
+      "from": "2026-04-01",
+      "to": "2026-04-30"
+    }
+  },
+  "note": "Labels only. Row amounts are left out on purpose; section totals are integer thebe.",
+  "cards": {
+    "balance_sheet": {
+      "type": "balance_sheet",
+      "title": "Balance Sheet",
+      "columns": [
+        {
+          "key": "label",
+          "label": "Account",
+          "align": "left",
+          "format": "text"
+        },
+        {
+          "key": "amount",
+          "label": "Amount",
+          "align": "right",
+          "format": "money"
+        }
+      ],
+      "sections": [
+        {
+          "id": "assets",
+          "label": "Assets",
+          "rows": [
+            {
+              "id": "acct_1000",
+              "label": "Cash"
+            },
+            {
+              "id": "acct_1010",
+              "label": "Orange Money"
+            },
+            {
+              "id": "acct_1200",
+              "label": "Stock"
+            },
+            {
+              "id": "acct_1500",
+              "label": "Fridge"
+            }
+          ],
+          "total": 939800
+        },
+        {
+          "id": "liabilities",
+          "label": "Liabilities",
+          "rows": [
+            {
+              "id": "acct_2000",
+              "label": "Supplier owed"
+            }
+          ],
+          "total": 32000
+        },
+        {
+          "id": "equity",
+          "label": "Equity",
+          "rows": [
+            {
+              "id": "acct_3000",
+              "label": "Capital"
+            },
+            {
+              "id": "accumulated_earnings",
+              "label": "Accumulated earnings"
+            }
+          ],
+          "total": 907800
+        }
+      ]
+    },
+    "income_statement": {
+      "type": "income_statement",
+      "title": "Income Statement",
+      "columns": [
+        {
+          "key": "label",
+          "label": "Account",
+          "align": "left",
+          "format": "text"
+        },
+        {
+          "key": "amount",
+          "label": "Amount",
+          "align": "right",
+          "format": "money"
+        }
+      ],
+      "sections": [
+        {
+          "id": "revenue",
+          "label": "Revenue",
+          "rows": [
+            {
+              "id": "acct_4000",
+              "label": "Sales"
+            }
+          ],
+          "total": 600800
+        },
+        {
+          "id": "expenses",
+          "label": "Expenses",
+          "rows": [
+            {
+              "id": "acct_5000",
+              "label": "Cost of stock sold"
+            },
+            {
+              "id": "acct_5100",
+              "label": "Wages"
+            },
+            {
+              "id": "acct_5200",
+              "label": "Rent"
+            }
+          ],
+          "total": 193000
+        },
+        {
+          "id": "net",
+          "label": "Net profit",
+          "rows": [
+            {
+              "id": "net_profit",
+              "label": "Net profit"
+            }
+          ],
+          "total": 407800
+        }
+      ]
+    },
+    "cash_flow": {
+      "type": "cash_flow",
+      "title": "Cash Flow Statement (direct method)",
+      "columns": [
+        {
+          "key": "label",
+          "label": "Line",
+          "align": "left",
+          "format": "text"
+        },
+        {
+          "key": "amount",
+          "label": "Amount",
+          "align": "right",
+          "format": "money"
+        }
+      ],
+      "sections": [
+        {
+          "id": "cf_operating",
+          "label": "Operating activities",
+          "rows": [
+            {
+              "id": "cf_operating_total",
+              "label": "Net cash from operating activities"
+            }
+          ],
+          "total": 395800
+        },
+        {
+          "id": "cf_investing",
+          "label": "Investing activities",
+          "rows": [
+            {
+              "id": "cf_investing_total",
+              "label": "Net cash from investing activities"
+            }
+          ],
+          "total": -180000
+        },
+        {
+          "id": "cf_financing",
+          "label": "Financing activities",
+          "rows": [
+            {
+              "id": "cf_financing_total",
+              "label": "Net cash from financing activities"
+            }
+          ],
+          "total": 500000
+        },
+        {
+          "id": "cf_change",
+          "label": "Net change in cash",
+          "rows": [
+            {
+              "id": "cf_net_change",
+              "label": "Net change in cash"
+            }
+          ],
+          "total": 715800
+        },
+        {
+          "id": "cf_opening",
+          "label": "Cash at beginning of period",
+          "rows": [
+            {
+              "id": "cf_opening_cash",
+              "label": "Opening cash"
+            }
+          ],
+          "total": 0
+        },
+        {
+          "id": "cf_closing",
+          "label": "Cash at end of period",
+          "rows": [
+            {
+              "id": "cf_closing_cash",
+              "label": "Closing cash"
+            }
+          ],
+          "total": 715800
+        }
+      ]
+    },
+    "trial_balance": {
+      "type": "trial_balance",
+      "title": "Trial Balance",
+      "columns": [
+        {
+          "key": "code",
+          "label": "Code",
+          "align": "left",
+          "format": "text"
+        },
+        {
+          "key": "label",
+          "label": "Account",
+          "align": "left",
+          "format": "text"
+        },
+        {
+          "key": "debit",
+          "label": "Debit",
+          "align": "right",
+          "format": "money"
+        },
+        {
+          "key": "credit",
+          "label": "Credit",
+          "align": "right",
+          "format": "money"
+        }
+      ],
+      "sections": [
+        {
+          "id": "accounts",
+          "label": "Accounts",
+          "rows": [
+            {
+              "id": "acct_1000",
+              "label": "Cash"
+            },
+            {
+              "id": "acct_1010",
+              "label": "Orange Money"
+            },
+            {
+              "id": "acct_1200",
+              "label": "Stock"
+            },
+            {
+              "id": "acct_1500",
+              "label": "Fridge"
+            },
+            {
+              "id": "acct_2000",
+              "label": "Supplier owed"
+            },
+            {
+              "id": "acct_3000",
+              "label": "Capital"
+            },
+            {
+              "id": "acct_4000",
+              "label": "Sales"
+            },
+            {
+              "id": "acct_5000",
+              "label": "Cost of stock sold"
+            },
+            {
+              "id": "acct_5100",
+              "label": "Wages"
+            },
+            {
+              "id": "acct_5200",
+              "label": "Rent"
+            }
+          ]
+        }
+      ]
+    }
+  },
+  "receipt": {
+    "type": "receipt",
+    "title": "Receipt #6",
+    "columns": [
+      {
+        "key": "code",
+        "label": "Code",
+        "align": "left",
+        "format": "text"
+      },
+      {
+        "key": "label",
+        "label": "Account",
+        "align": "left",
+        "format": "text"
+      },
+      {
+        "key": "debit",
+        "label": "Debit",
+        "align": "right",
+        "format": "money"
+      },
+      {
+        "key": "credit",
+        "label": "Credit",
+        "align": "right",
+        "format": "money"
+      }
+    ]
+  },
+  "trace": {
+    "query": {
+      "seq": 6
+    },
+    "lanes": [
+      "Assets",
+      "Liabilities",
+      "Equity",
+      "Income",
+      "Expenses"
+    ],
+    "traces": 1,
+    "nodes": 24,
+    "links": 24,
+    "sides": [
+      "credit",
+      "debit"
+    ],
+    "link_kinds": [
+      "derived"
+    ],
+    "link_bases": [
+      "reversal",
+      "same_entry",
+      "same_ref"
+    ]
+  }
+}

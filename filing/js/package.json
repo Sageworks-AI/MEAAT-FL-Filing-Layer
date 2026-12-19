@@ -1,0 +1,6 @@
+{
+  "name": "meaat-filing-sdk",
+  "private": true,
+  "type": "module",
+  "description": "JavaScript filing SDK: reads filing objects as data. Zero dependencies. Never draws, never computes money."
+}

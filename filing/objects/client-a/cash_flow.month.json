@@ -1,0 +1,102 @@
+{
+  "id": "client-a.cash_flow.month",
+  "note": "Labels, section ids and row ids come from the client's engine cards (filing/evidence/client-a-capture.json, tuck-shop fixture). At runtime the rows come from the books' chart of accounts; the rows listed here are the tuck-shop chart's rows in reference order.",
+  "paper": "cash_flow",
+  "title": "Cash Flow Statement (direct method)",
+  "scale": "month",
+  "columns": [
+    {
+      "key": "label",
+      "label": "Line",
+      "align": "left",
+      "format": "text"
+    },
+    {
+      "key": "amount",
+      "label": "Amount",
+      "align": "right",
+      "format": "money"
+    }
+  ],
+  "sections": [
+    {
+      "id": "cf_operating",
+      "label": "Operating activities",
+      "order": 1,
+      "rows": [
+        {
+          "id": "cf_operating_total",
+          "label": "Net cash from operating activities",
+          "order": 1
+        }
+      ],
+      "showTotal": true
+    },
+    {
+      "id": "cf_investing",
+      "label": "Investing activities",
+      "order": 2,
+      "rows": [
+        {
+          "id": "cf_investing_total",
+          "label": "Net cash from investing activities",
+          "order": 1
+        }
+      ],
+      "showTotal": true
+    },
+    {
+      "id": "cf_financing",
+      "label": "Financing activities",
+      "order": 3,
+      "rows": [
+        {
+          "id": "cf_financing_total",
+          "label": "Net cash from financing activities",
+          "order": 1
+        }
+      ],
+      "showTotal": true
+    },
+    {
+      "id": "cf_change",
+      "label": "Net change in cash",
+      "order": 4,
+      "rows": [
+        {
+          "id": "cf_net_change",
+          "label": "Net change in cash",
+          "order": 1
+        }
+      ],
+      "showTotal": true
+    },
+    {
+      "id": "cf_opening",
+      "label": "Cash at beginning of period",
+      "order": 5,
+      "rows": [
+        {
+          "id": "cf_opening_cash",
+          "label": "Opening cash",
+          "order": 1
+        }
+      ],
+      "showTotal": true
+    },
+    {
+      "id": "cf_closing",
+      "label": "Cash at end of period",
+      "order": 6,
+      "rows": [
+        {
+          "id": "cf_closing_cash",
+          "label": "Closing cash",
+          "order": 1
+        }
+      ],
+      "showTotal": true
+    }
+  ],
+  "period_rule": "range"
+}

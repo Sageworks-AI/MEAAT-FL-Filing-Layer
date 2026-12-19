@@ -1,0 +1,63 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "paper-layout.schema.json",
+  "title": "Paper layout",
+  "description": "How one paper is laid out at one scale: its columns, sections and rows, as data. It never holds amounts and never draws. Section and row orders are integers from 1; the router also checks they are unique within their list.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["id", "paper", "title", "scale", "columns", "sections", "period_rule"],
+  "properties": {
+    "id": { "type": "string", "pattern": "^[a-z0-9][a-z0-9_.-]*$" },
+    "note": { "type": "string" },
+    "paper": { "enum": ["balance_sheet", "income_statement", "cash_flow", "trial_balance", "receipt"] },
+    "title": { "type": "string", "minLength": 1 },
+    "scale": { "enum": ["month", "quarter", "year"] },
+    "columns": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["key", "label", "align", "format"],
+        "properties": {
+          "key": { "type": "string", "minLength": 1 },
+          "label": { "type": "string", "minLength": 1 },
+          "align": { "enum": ["left", "right"] },
+          "format": { "enum": ["text", "money"] }
+        }
+      }
+    },
+    "sections": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["id", "label", "order", "rows", "showTotal"],
+        "properties": {
+          "id": { "type": "string", "minLength": 1 },
+          "label": { "type": "string", "minLength": 1 },
+          "order": { "type": "integer", "minimum": 1 },
+          "rows": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["id", "label", "order"],
+              "properties": {
+                "id": { "type": "string", "minLength": 1 },
+                "label": { "type": "string", "minLength": 1 },
+                "order": { "type": "integer", "minimum": 1 }
+              }
+            }
+          },
+          "showTotal": { "type": "boolean" }
+        }
+      }
+    },
+    "period_rule": {
+      "description": "instant = as of one day (balance sheet); range = from/to (income, cash flow, trial balance); entry = one entry (receipt).",
+      "enum": ["instant", "range", "entry"]
+    }
+  }
+}
