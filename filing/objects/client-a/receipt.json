@@ -1,0 +1,43 @@
+{
+  "id": "client-a.receipt",
+  "paper": "receipt",
+  "title": "Receipt",
+  "note": "Columns from the client's receipt card for entry 6. The engine titles it 'Receipt #<seq>' and builds one section 'lines' per entry, labelled 'Entry <seq> — <date>', with one row per ledger line (line_0, line_1, ...); so rows are empty here and filled from the entry at runtime. Scale is month by convention: a receipt is one entry, its period_rule is 'entry'.",
+  "scale": "month",
+  "columns": [
+    {
+      "key": "code",
+      "label": "Code",
+      "align": "left",
+      "format": "text"
+    },
+    {
+      "key": "label",
+      "label": "Account",
+      "align": "left",
+      "format": "text"
+    },
+    {
+      "key": "debit",
+      "label": "Debit",
+      "align": "right",
+      "format": "money"
+    },
+    {
+      "key": "credit",
+      "label": "Credit",
+      "align": "right",
+      "format": "money"
+    }
+  ],
+  "sections": [
+    {
+      "id": "lines",
+      "label": "Entry lines",
+      "order": 1,
+      "rows": [],
+      "showTotal": false
+    }
+  ],
+  "period_rule": "entry"
+}

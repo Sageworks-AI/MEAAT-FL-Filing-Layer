@@ -1,0 +1,83 @@
+{
+  "id": "client-a.balance_sheet.year",
+  "note": "Labels, section ids and row ids come from the client's engine cards (filing/evidence/client-a-capture.json, tuck-shop fixture). At runtime the rows come from the books' chart of accounts; the rows listed here are the tuck-shop chart's rows in reference order. Year scale: same paper, same sections and rows as the month layout; only id and scale differ (period_rule is unchanged: a balance sheet is still as of one day, an income statement still a from/to range).",
+  "paper": "balance_sheet",
+  "title": "Balance Sheet",
+  "scale": "year",
+  "columns": [
+    {
+      "key": "label",
+      "label": "Account",
+      "align": "left",
+      "format": "text"
+    },
+    {
+      "key": "amount",
+      "label": "Amount",
+      "align": "right",
+      "format": "money"
+    }
+  ],
+  "sections": [
+    {
+      "id": "assets",
+      "label": "Assets",
+      "order": 1,
+      "rows": [
+        {
+          "id": "acct_1000",
+          "label": "Cash",
+          "order": 1
+        },
+        {
+          "id": "acct_1010",
+          "label": "Orange Money",
+          "order": 2
+        },
+        {
+          "id": "acct_1200",
+          "label": "Stock",
+          "order": 3
+        },
+        {
+          "id": "acct_1500",
+          "label": "Fridge",
+          "order": 4
+        }
+      ],
+      "showTotal": true
+    },
+    {
+      "id": "liabilities",
+      "label": "Liabilities",
+      "order": 2,
+      "rows": [
+        {
+          "id": "acct_2000",
+          "label": "Supplier owed",
+          "order": 1
+        }
+      ],
+      "showTotal": true
+    },
+    {
+      "id": "equity",
+      "label": "Equity",
+      "order": 3,
+      "rows": [
+        {
+          "id": "acct_3000",
+          "label": "Capital",
+          "order": 1
+        },
+        {
+          "id": "accumulated_earnings",
+          "label": "Accumulated earnings",
+          "order": 2
+        }
+      ],
+      "showTotal": true
+    }
+  ],
+  "period_rule": "instant"
+}

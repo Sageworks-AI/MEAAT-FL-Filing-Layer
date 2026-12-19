@@ -1,0 +1,30 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "relation.schema.json",
+  "title": "Band relations",
+  "description": "The words for how two bands [floor, ceiling] relate. A relation is one of $defs/relation_word. relate(a, b) checks in this order: meets (a.ceiling == b.floor or b.ceiling == a.floor), below (a.ceiling < b.floor), above (a.floor > b.ceiling), inside (a within b), contains (b within a), else overlap.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["id", "relations"],
+  "properties": {
+    "id": { "type": "string", "pattern": "^[a-z0-9][a-z0-9_.-]*$" },
+    "note": { "type": "string" },
+    "relations": {
+      "type": "array",
+      "minItems": 6,
+      "maxItems": 6,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["word", "meaning"],
+        "properties": {
+          "word": { "$ref": "#/$defs/relation_word" },
+          "meaning": { "type": "string", "minLength": 1 }
+        }
+      }
+    }
+  },
+  "$defs": {
+    "relation_word": { "enum": ["below", "above", "overlap", "inside", "contains", "meets"] }
+  }
+}

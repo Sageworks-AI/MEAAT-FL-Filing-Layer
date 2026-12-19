@@ -1,0 +1,22 @@
+{
+  "id": "client-a.band.candles-tuesday",
+  "note": "The proven example. Candles sold on Tuesdays (weekday 2, 0 = Sunday), measured in QUANTITY (candles, not money: a price change must not move the band). Plus line = 30 + 30 * 500 / 10000 = 31 by integer division. In the simulation this band learned 25-29 candles from Jan-Mar.",
+  "subject": {
+    "item": "candles",
+    "weekday": 2
+  },
+  "measure": "quantity",
+  "floor_pct_bp": 1000,
+  "ceiling_pct_bp": 9000,
+  "target": 30,
+  "plus_margin_bp": 500,
+  "outcome_words": {
+    "hold": "HOLD",
+    "mark": "MARK",
+    "mark_plus": "MARK+",
+    "slip": "SLIP"
+  },
+  "centre": "median",
+  "spread": "mad",
+  "zoom": "month"
+}

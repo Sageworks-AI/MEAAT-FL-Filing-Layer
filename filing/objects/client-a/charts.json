@@ -1,0 +1,62 @@
+{
+  "id": "client-a.charts",
+  "note": "The client's chart views. balance_over_time = src/model/balances.js (balanceSeries, dailySeries); date_money and date_items = src/trace/date.js (dateMoney, dateItems); plan_actual = src/trace/plan.js (planTrail: plans are plans, not entries).",
+  "charts": [
+    {
+      "id": "balance_over_time",
+      "kind": "balance_over_time",
+      "x": "day",
+      "y": "money",
+      "series": [
+        {
+          "id": "balance",
+          "style": "actual"
+        }
+      ]
+    },
+    {
+      "id": "date_money",
+      "kind": "date_money",
+      "x": "day",
+      "y": "money",
+      "series": [
+        {
+          "id": "debit",
+          "style": "debit"
+        },
+        {
+          "id": "credit",
+          "style": "credit"
+        }
+      ]
+    },
+    {
+      "id": "date_items",
+      "kind": "date_items",
+      "x": "day",
+      "y": "count",
+      "series": [
+        {
+          "id": "items",
+          "style": "actual"
+        }
+      ]
+    },
+    {
+      "id": "plan_actual",
+      "kind": "plan_actual",
+      "x": "day",
+      "y": "money",
+      "series": [
+        {
+          "id": "planned",
+          "style": "planned"
+        },
+        {
+          "id": "actual",
+          "style": "actual"
+        }
+      ]
+    }
+  ]
+}

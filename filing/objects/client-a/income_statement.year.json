@@ -1,0 +1,73 @@
+{
+  "id": "client-a.income_statement.year",
+  "note": "Labels, section ids and row ids come from the client's engine cards (filing/evidence/client-a-capture.json, tuck-shop fixture). At runtime the rows come from the books' chart of accounts; the rows listed here are the tuck-shop chart's rows in reference order. Year scale: same paper, same sections and rows as the month layout; only id and scale differ (period_rule is unchanged: a balance sheet is still as of one day, an income statement still a from/to range).",
+  "paper": "income_statement",
+  "title": "Income Statement",
+  "scale": "year",
+  "columns": [
+    {
+      "key": "label",
+      "label": "Account",
+      "align": "left",
+      "format": "text"
+    },
+    {
+      "key": "amount",
+      "label": "Amount",
+      "align": "right",
+      "format": "money"
+    }
+  ],
+  "sections": [
+    {
+      "id": "revenue",
+      "label": "Revenue",
+      "order": 1,
+      "rows": [
+        {
+          "id": "acct_4000",
+          "label": "Sales",
+          "order": 1
+        }
+      ],
+      "showTotal": true
+    },
+    {
+      "id": "expenses",
+      "label": "Expenses",
+      "order": 2,
+      "rows": [
+        {
+          "id": "acct_5000",
+          "label": "Cost of stock sold",
+          "order": 1
+        },
+        {
+          "id": "acct_5100",
+          "label": "Wages",
+          "order": 2
+        },
+        {
+          "id": "acct_5200",
+          "label": "Rent",
+          "order": 3
+        }
+      ],
+      "showTotal": true
+    },
+    {
+      "id": "net",
+      "label": "Net profit",
+      "order": 3,
+      "rows": [
+        {
+          "id": "net_profit",
+          "label": "Net profit",
+          "order": 1
+        }
+      ],
+      "showTotal": true
+    }
+  ],
+  "period_rule": "range"
+}

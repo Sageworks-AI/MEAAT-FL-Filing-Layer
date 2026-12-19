@@ -1,0 +1,94 @@
+{
+  "id": "client-a.trial_balance.month",
+  "note": "Labels, section ids and row ids come from the client's engine cards (filing/evidence/client-a-capture.json, tuck-shop fixture). At runtime the rows come from the books' chart of accounts; the rows listed here are the tuck-shop chart's rows in reference order.",
+  "paper": "trial_balance",
+  "title": "Trial Balance",
+  "scale": "month",
+  "columns": [
+    {
+      "key": "code",
+      "label": "Code",
+      "align": "left",
+      "format": "text"
+    },
+    {
+      "key": "label",
+      "label": "Account",
+      "align": "left",
+      "format": "text"
+    },
+    {
+      "key": "debit",
+      "label": "Debit",
+      "align": "right",
+      "format": "money"
+    },
+    {
+      "key": "credit",
+      "label": "Credit",
+      "align": "right",
+      "format": "money"
+    }
+  ],
+  "sections": [
+    {
+      "id": "accounts",
+      "label": "Accounts",
+      "order": 1,
+      "rows": [
+        {
+          "id": "acct_1000",
+          "label": "Cash",
+          "order": 1
+        },
+        {
+          "id": "acct_1010",
+          "label": "Orange Money",
+          "order": 2
+        },
+        {
+          "id": "acct_1200",
+          "label": "Stock",
+          "order": 3
+        },
+        {
+          "id": "acct_1500",
+          "label": "Fridge",
+          "order": 4
+        },
+        {
+          "id": "acct_2000",
+          "label": "Supplier owed",
+          "order": 5
+        },
+        {
+          "id": "acct_3000",
+          "label": "Capital",
+          "order": 6
+        },
+        {
+          "id": "acct_4000",
+          "label": "Sales",
+          "order": 7
+        },
+        {
+          "id": "acct_5000",
+          "label": "Cost of stock sold",
+          "order": 8
+        },
+        {
+          "id": "acct_5100",
+          "label": "Wages",
+          "order": 9
+        },
+        {
+          "id": "acct_5200",
+          "label": "Rent",
+          "order": 10
+        }
+      ],
+      "showTotal": false
+    }
+  ],
+  "period_rule": "range"
+}

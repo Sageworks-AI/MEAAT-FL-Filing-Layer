@@ -1,0 +1,32 @@
+name: filing
+on:
+  push:
+    paths: ['filing/**', '.github/workflows/filing.yml']
+  pull_request:
+    paths: ['filing/**', '.github/workflows/filing.yml']
+permissions:
+  contents: read
+jobs:
+  filing:
+    name: filing
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: pip install jsonschema==4.23.0
+      - run: python filing/py/router.py check
+      - run: python filing/py/router.py compile
+      - run: python -m unittest discover -s filing/py -p 'test_*.py' -v
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+      - run: node --test filing/js/
+      - name: Python and JavaScript digests must match
+        run: |
+          py=$(python filing/py/router.py digest)
+          js=$(node filing/js/digest.mjs filing/dist/manifest.json)
+          echo "Python digest:     $py"
+          echo "JavaScript digest: $js"
+          test -n "$py" && test "$py" = "$js"

@@ -1,0 +1,30 @@
+{
+  "id": "client-a.relations",
+  "note": "How two bands [floor, ceiling] relate. Checked in this order: meets, below, above, inside, contains, else overlap.",
+  "relations": [
+    {
+      "word": "meets",
+      "meaning": "One band's ceiling is exactly the other's floor."
+    },
+    {
+      "word": "below",
+      "meaning": "A ends before B starts (a.ceiling < b.floor)."
+    },
+    {
+      "word": "above",
+      "meaning": "A starts after B ends (a.floor > b.ceiling)."
+    },
+    {
+      "word": "inside",
+      "meaning": "A lies within B (b.floor <= a.floor and a.ceiling <= b.ceiling)."
+    },
+    {
+      "word": "contains",
+      "meaning": "B lies within A (a.floor <= b.floor and b.ceiling <= a.ceiling)."
+    },
+    {
+      "word": "overlap",
+      "meaning": "A and B share part of their range, neither within the other."
+    }
+  ]
+}

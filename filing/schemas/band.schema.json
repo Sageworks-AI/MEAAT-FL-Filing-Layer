@@ -1,0 +1,42 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "band.schema.json",
+  "title": "Band",
+  "description": "A band object from MindScript's grammar. Rules: floor_pct_bp < ceiling_pct_bp (checked by the router, JSON Schema cannot compare two fields); outcomes are judged on the MEDIAN of the period, never the mean. Outcome for median m: m < floor value -> SLIP; floor <= m < target -> HOLD; target <= m < plus line -> MARK; m >= plus line -> MARK+, where plus line = target + target * plus_margin_bp / 10000 (integer division). Weekday: 0 = Sunday ... 6 = Saturday. All numbers are integers; percentages are basis points (500 = 5.00%).",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["id", "subject", "measure", "floor_pct_bp", "ceiling_pct_bp", "target", "plus_margin_bp", "outcome_words", "centre", "spread", "zoom"],
+  "properties": {
+    "id": { "type": "string", "pattern": "^[a-z0-9][a-z0-9_.-]*$" },
+    "note": { "type": "string" },
+    "subject": {
+      "type": "object",
+      "additionalProperties": false,
+      "minProperties": 1,
+      "properties": {
+        "item": { "type": "string", "minLength": 1 },
+        "account": { "type": "string", "minLength": 1 },
+        "weekday": { "type": "integer", "minimum": 0, "maximum": 6 }
+      }
+    },
+    "measure": { "enum": ["quantity", "money"] },
+    "floor_pct_bp": { "type": "integer", "minimum": 0, "maximum": 10000 },
+    "ceiling_pct_bp": { "type": "integer", "minimum": 0, "maximum": 10000 },
+    "target": { "type": "integer", "minimum": 0 },
+    "plus_margin_bp": { "type": "integer", "minimum": 0 },
+    "outcome_words": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["hold", "mark", "mark_plus", "slip"],
+      "properties": {
+        "hold": { "const": "HOLD" },
+        "mark": { "const": "MARK" },
+        "mark_plus": { "const": "MARK+" },
+        "slip": { "const": "SLIP" }
+      }
+    },
+    "centre": { "const": "median" },
+    "spread": { "const": "mad" },
+    "zoom": { "enum": ["day", "week", "month"] }
+  }
+}
