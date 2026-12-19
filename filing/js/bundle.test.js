@@ -13,8 +13,8 @@ test('the browser bundle stands alone and agrees with the SDK', { skip }, async 
   const text = await readFile(bundleUrl, 'utf8');
   const lines = text.split('\n');
   assert.ok(lines[0].startsWith('// MEAAT filing layer — browser build'));
-  const header = lines.slice(0, 6);
-  const body = lines.slice(6).join('\n');
+  const header = lines.slice(0, 8);
+  const body = lines.slice(8).join('\n');
   const stated = header.find((l) => l.startsWith('// body sha256: ')).slice('// body sha256: '.length);
   assert.equal(await sha256Hex(body), stated);
   assert.equal(/\bimport\b/.test(text), false, 'no import');
@@ -56,4 +56,16 @@ test('the bundle carries the rule book and arranges receipts like arrange() does
   assert.equal(viaBundle.ok, true);
   assert.ok(viaBundle.cites.includes('F-CARD'));
   assert.equal(viaBundle.digest, direct.digest);
+});
+
+test('the bundle is Brain A\'s file: brain lines in the header, no brain b object', { skip }, async () => {
+  const text = await readFile(bundleUrl, 'utf8');
+  const header = text.split('\n').slice(0, 8);
+  const manifest = JSON.parse(await readFile(new URL('../dist/manifest.json', import.meta.url), 'utf8'));
+  assert.equal(header[1], '// brain: a (+ shared)');
+  assert.equal(header[3], '// brain digest: ' + manifest.brains.a);
+  const bundle = await import(bundleUrl.href);
+  const brainOf = new Map(bundle.MANIFEST.objects.map((o) => [o.id, o.brain]));
+  for (const id of Object.keys(bundle.OBJECTS)) assert.ok(['a', 'shared'].includes(brainOf.get(id)), id);
+  assert.deepEqual(bundle.MANIFEST.brains, manifest.brains);
 });

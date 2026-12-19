@@ -17,6 +17,14 @@ class ParityTest(unittest.TestCase):
             self.assertEqual(text, case["canonical"], case["file"])
             self.assertEqual(router.sha256_hex(text), case["sha256"], case["file"])
 
+    def test_brain_digests(self):
+        manifest = router.load_json(router.DIST / "manifest.json")
+        by_brain = {}
+        for o in manifest["objects"]:
+            text = router.canonical_json(router.load_json(router.FILING / o["file"]))
+            by_brain.setdefault(o["brain"], []).append(router.sha256_hex(text))
+        self.assertEqual({b: router.manifest_digest(h) for b, h in by_brain.items()}, manifest["brains"])
+
     def test_classify(self):
         for case in CASES["classify"]:
             r = band.classify(case["values"], case["band"], case["floor"])

@@ -19,7 +19,7 @@ import router  # noqa: E402
 path = FILING / "tests" / "cases.json"
 cases = router.load_json(path)
 cases["objects"] = []
-for rel, _schema, _kind in router.REGISTRY:
+for rel, _schema, _kind, _brain in router.REGISTRY:
     text = router.canonical_json(router.load_json(router.OBJECTS / rel))
     cases["objects"].append({"file": "objects/" + rel, "canonical": text, "sha256": router.sha256_hex(text)})
 with open(path, "w", encoding="utf-8") as f:

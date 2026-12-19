@@ -3,7 +3,10 @@
     python filing/py/router.py check     validate every object; exit 1 with a list on failure
     python filing/py/router.py compile   check, then write filing/dist/manifest.json
     python filing/py/router.py digest    print the manifest digest of the objects (for CI parity)
-    python filing/py/router.py bundle    write filing/dist/meaat-filing.browser.mjs (run compile first)
+    python filing/py/router.py bundle    write Brain A's filing/dist/meaat-filing.browser.mjs (run compile first)
+    python filing/py/router.py bundle --brain b
+                                         write Brain B's filing/dist/meaat-filing-agents.browser.mjs
+                                         (exits 0 and writes nothing while brain b has no objects)
 
 Standard library plus 'jsonschema'. Objects are defined once, in JSON, under
 filing/objects/; this router never keeps its own copy of them.
@@ -22,21 +25,33 @@ OBJECTS = FILING / "objects"
 DIST = FILING / "dist"
 MAX_SAFE = 2**53 - 1
 
-# Which schema each object file answers to, and its manifest kind.
+# The registry: every object file, the schema it answers to, its manifest kind
+# and its brain. `check` fails on any object file that is not listed here.
 REGISTRY = [
-    ("client-a/balance_sheet.month.json", "paper-layout.schema.json", "paper_layout"),
-    ("client-a/balance_sheet.year.json", "paper-layout.schema.json", "paper_layout"),
-    ("client-a/income_statement.month.json", "paper-layout.schema.json", "paper_layout"),
-    ("client-a/income_statement.year.json", "paper-layout.schema.json", "paper_layout"),
-    ("client-a/cash_flow.month.json", "paper-layout.schema.json", "paper_layout"),
-    ("client-a/trial_balance.month.json", "paper-layout.schema.json", "paper_layout"),
-    ("client-a/receipt.json", "paper-layout.schema.json", "paper_layout"),
-    ("client-a/trace.lanes.json", "trace-lanes.schema.json", "trace_lanes"),
-    ("client-a/charts.json", "chart.schema.json", "charts"),
-    ("client-a/bands.example.json", "band.schema.json", "band"),
-    ("client-a/relations.json", "relation.schema.json", "relations"),
-    ("codex/rules.json", "rule.schema.json", "rules"),
+    ("client-a/balance_sheet.month.json", "paper-layout.schema.json", "paper_layout", "a"),
+    ("client-a/balance_sheet.year.json", "paper-layout.schema.json", "paper_layout", "a"),
+    ("client-a/income_statement.month.json", "paper-layout.schema.json", "paper_layout", "a"),
+    ("client-a/income_statement.year.json", "paper-layout.schema.json", "paper_layout", "a"),
+    ("client-a/cash_flow.month.json", "paper-layout.schema.json", "paper_layout", "a"),
+    ("client-a/trial_balance.month.json", "paper-layout.schema.json", "paper_layout", "a"),
+    ("client-a/receipt.json", "paper-layout.schema.json", "paper_layout", "a"),
+    ("client-a/trace.lanes.json", "trace-lanes.schema.json", "trace_lanes", "a"),
+    ("client-a/charts.json", "chart.schema.json", "charts", "a"),
+    ("client-a/bands.example.json", "band.schema.json", "band", "a"),
+    ("client-a/relations.json", "relation.schema.json", "relations", "a"),
+    ("codex/rules.json", "rule.schema.json", "rules", "shared"),
 ]
+
+# The brain each object folder belongs to. Brain A: client layouts; Brain B:
+# agents (reserved, no objects yet); shared: the rule book both brains use.
+FOLDER_BRAINS = {"client-a": "a", "client-b": "b", "codex": "shared"}
+BRAINS = ("a", "b", "shared")
+
+
+def folder_brain(rel):
+    """The brain of an object file's folder (its first path part), or None if the folder is not a brain's."""
+    parts = rel.split("/")
+    return FOLDER_BRAINS.get(parts[0]) if len(parts) > 1 else None
 
 # Objects whose shape has no "id" field get their manifest id here.
 FIXED_IDS = {"codex/rules.json": "codex.rules"}
@@ -146,19 +161,37 @@ def check_object(obj, schema_name, kind, validator=None):
     return problems
 
 
-def check_all():
-    """Validates every registered object; returns (loaded, failures)."""
+def check_all(objects_dir=None, registry=None):
+    """Validates every registered object; returns (loaded, failures).
+
+    Fails on an object file that is not registered, a registered file that is
+    missing, a file outside the brain folders, and a registry brain that does
+    not match its folder's brain.
+    """
+    objects_dir = OBJECTS if objects_dir is None else Path(objects_dir)
+    registry = REGISTRY if registry is None else registry
     failures = {}
     loaded = []
     validators = {}
-    registered = {rel for rel, _, _ in REGISTRY}
-    on_disk = {p.relative_to(OBJECTS).as_posix() for p in OBJECTS.rglob("*.json")}
+    registered = {entry[0] for entry in registry}
+    on_disk = {p.relative_to(objects_dir).as_posix() for p in objects_dir.rglob("*.json")}
+    folders = ", ".join(f + "/" for f in FOLDER_BRAINS)
+    for rel in sorted(on_disk):
+        if folder_brain(rel) is None:
+            failures.setdefault(rel, []).append(f"object file is outside the brain folders ({folders})")
     for rel in sorted(on_disk - registered):
-        failures[rel] = ["object file is not in the router's REGISTRY"]
-    for rel, schema_name, kind in REGISTRY:
-        path = OBJECTS / rel
+        failures.setdefault(rel, []).append("object file is not in the router's REGISTRY")
+    for rel, schema_name, kind, brain in registry:
+        want = folder_brain(rel)
+        if want is None:
+            failures.setdefault(rel, []).append(f"registry entry is outside the brain folders ({folders})")
+            continue
+        if brain != want:
+            failures.setdefault(rel, []).append(f"registry says brain {brain!r} but its folder's brain is {want!r}")
+            continue
+        path = objects_dir / rel
         if not path.exists():
-            failures[rel] = ["file is missing"]
+            failures.setdefault(rel, []).append("registered object file is missing")
             continue
         try:
             obj = load_json(path)
@@ -184,15 +217,22 @@ def build_manifest(loaded):
         objects.append({
             "id": object_id(rel, obj),
             "kind": kind,
+            "brain": folder_brain(rel),
             "file": "objects/" + rel,
             "sha256": sha256_hex(canonical_json(obj)),
         })
     objects.sort(key=lambda o: o["id"])
+    brains = {}
+    for brain in BRAINS:
+        hashes = [o["sha256"] for o in objects if o["brain"] == brain]
+        if hashes:
+            brains[brain] = manifest_digest(hashes)
     return {
         "format": "meaat-filing-manifest",
         "version": 1,
         "objects": objects,
         "digest": manifest_digest([o["sha256"] for o in objects]),
+        "brains": brains,
     }
 
 
@@ -210,8 +250,9 @@ def _report(failures):
 
 JS = FILING / "js"
 BUNDLE = DIST / "meaat-filing.browser.mjs"
+BUNDLES = {"a": BUNDLE, "b": DIST / "meaat-filing-agents.browser.mjs"}
 BUNDLE_FORMAT_LINE = "// MEAAT filing layer — browser build (format meaat-filing-browser v1)"
-HEADER_LINES = 6
+HEADER_LINES = 8
 SIBLING_IMPORT = re.compile(r"^import\s*\{[^}]*\}\s*from\s*'\./filing-sdk\.js';\n", re.M)
 FORBIDDEN = (re.compile(r"\bimport\b"), re.compile(r"node:"))
 
@@ -245,7 +286,7 @@ export function openFiling() {
 
 
 def bundle_body(loaded, manifest):
-    """The bundle text below the header."""
+    """The bundle text below the header (loaded = the objects this brain's file carries)."""
     sdk = (JS / "filing-sdk.js").read_text(encoding="utf-8")
     arr = (JS / "arrange.js").read_text(encoding="utf-8")
     arr, n = SIBLING_IMPORT.subn("", arr)
@@ -288,8 +329,14 @@ def header_value(header, name):
     return None
 
 
-def build_bundle(out_path=BUNDLE):
-    """Builds the bundle; returns (path, body_sha256, size) or raises ValueError."""
+def build_bundle(out_path=None, brain="a"):
+    """Builds one brain's browser file (its objects plus the shared ones).
+
+    Returns (path, body_sha256, size), or None if the brain has no objects yet
+    (nothing is written then). Raises ValueError on a problem.
+    """
+    if brain not in BUNDLES:
+        raise ValueError(f"unknown brain {brain!r}: use a or b")
     loaded, failures = check_all()
     if failures:
         _report(failures)
@@ -298,13 +345,16 @@ def build_bundle(out_path=BUNDLE):
     committed = DIST / "manifest.json"
     if not committed.exists() or load_json(committed) != manifest:
         raise ValueError("filing/dist/manifest.json is missing or stale: run `python filing/py/router.py compile` first")
-    body = bundle_body(loaded, manifest)
+    if brain not in manifest["brains"]:
+        return None
+    carried = [entry for entry in loaded if folder_brain(entry[0]) in (brain, "shared")]
+    body = bundle_body(carried, manifest)
     problems = forbidden_problems(body)
     if problems:
         raise ValueError("; ".join(problems))
     body_sha = sha256_hex(body)
     built = None
-    out_path = Path(out_path)
+    out_path = Path(out_path) if out_path is not None else BUNDLES[brain]
     if out_path.exists():  # same body as before: keep its build date, so a rebuild is byte-identical
         old_header, old_body = split_bundle(out_path.read_text(encoding="utf-8"))
         if sha256_hex(old_body) == body_sha and header_value(old_header, "body sha256") == body_sha:
@@ -313,7 +363,9 @@ def build_bundle(out_path=BUNDLE):
         built = datetime.datetime.now(datetime.timezone.utc).replace(microsecond=0).isoformat().replace("+00:00", "Z")
     header = [
         BUNDLE_FORMAT_LINE,
+        f"// brain: {brain} (+ shared)",
         f"// manifest digest: {manifest['digest']}",
+        f"// brain digest: {manifest['brains'][brain]}",
         f"// built: {built}",
         f"// body sha256: {body_sha}",
         "// Do not edit by hand. Rebuild with: python filing/py/router.py bundle.",
@@ -333,11 +385,22 @@ def main(argv):
         print(__doc__.strip(), file=sys.stderr)
         return 2
     if cmd == "bundle":
+        args = argv[2:]
+        brain = "a"
+        if args[:1] == ["--brain"]:
+            if len(args) < 2:
+                print("filing bundle FAILED: --brain needs a or b", file=sys.stderr)
+                return 1
+            brain, args = args[1], args[2:]
         try:
-            path, body_sha, size = build_bundle(Path(argv[2]) if len(argv) > 2 else BUNDLE)
+            built = build_bundle(Path(args[0]) if args else None, brain)
         except ValueError as e:
             print(f"filing bundle FAILED: {e}", file=sys.stderr)
             return 1
+        if built is None:
+            print(f"brain {brain}: no objects yet, nothing built")
+            return 0
+        path, body_sha, size = built
         print(f"wrote {path}: {size} bytes, body sha256 {body_sha}")
         return 0
     loaded, failures = check_all()
