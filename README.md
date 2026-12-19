@@ -12,3 +12,6 @@ Browser file: `filing/dist/meaat-filing.browser.mjs`, one ES module with no impo
 Rebuild it with `python filing/py/router.py compile && python filing/py/router.py bundle`; CI fails if the committed file is stale.
 The one call a client makes before drawing: `await openFiling().arrange(card, 'month')`, which returns the paper's sections and rows in the filing order and labels.
 The rule: amounts come from the engine untouched; a row or section the layout does not list is shown as unlisted, never dropped, and one the card lacks is reported as missing, never invented.
+The shared rule book is `filing/objects/codex/rules.json`: R- rules from the engine, C- from the client, F- from the filing layer; the R- and C- sentences are identical to the client's own.
+Every arranged plan lists the laws it followed in `cites` (for example `F-ORDER`, `F-PASS`, `F-UNLISTED`, `F-MISSING`, `F-CARD`).
+Receipts use `rows_from: 'card'`: their rows and section label come from the engine card, in the card's order.

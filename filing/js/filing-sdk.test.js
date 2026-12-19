@@ -23,6 +23,6 @@ test('unknown paper gives null', () => {
 
 test('loadManifest reads the compiled manifest', async () => {
   const m = loadManifest(await readFile(new URL('../dist/manifest.json', import.meta.url), 'utf8'));
-  assert.equal(m.objects.length, objects.length);
+  assert.equal(m.objects.filter((o) => o.file.startsWith('objects/client-a/')).length, objects.length);
   assert.throws(() => loadManifest({ format: 'other', version: 1 }));
 });

@@ -2,7 +2,7 @@
   "id": "client-a.receipt",
   "paper": "receipt",
   "title": "Receipt",
-  "note": "Columns from the client's receipt card for entry 6. The engine titles it 'Receipt #<seq>' and builds one section 'lines' per entry, labelled 'Entry <seq> — <date>', with one row per ledger line (line_0, line_1, ...); so rows are empty here and filled from the entry at runtime. Scale is month by convention: a receipt is one entry, its period_rule is 'entry'.",
+  "note": "Columns from the client's receipt card for entry 6. The engine titles it 'Receipt #<seq>' and builds one section 'lines' per entry, labelled 'Entry <seq> — <date>', with one row per ledger line (line_0, line_1, ...); so rows are empty here and filled from the entry at runtime. Scale is month by convention: a receipt is one entry, its period_rule is 'entry'. Section 'lines' has rows_from 'card': its rows and label come from the card, in the card's order (rule F-CARD).",
   "scale": "month",
   "columns": [
     {
@@ -36,7 +36,8 @@
       "label": "Entry lines",
       "order": 1,
       "rows": [],
-      "showTotal": false
+      "showTotal": false,
+      "rows_from": "card"
     }
   ],
   "period_rule": "entry"

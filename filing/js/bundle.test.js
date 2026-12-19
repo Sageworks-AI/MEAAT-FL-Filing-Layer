@@ -34,3 +34,26 @@ test('the browser bundle stands alone and agrees with the SDK', { skip }, async 
   const unknown = await filing.arrange({ type: 'no_such_paper', sections: [] }, 'month');
   assert.ok(unknown.errors[0].startsWith('[C-UNKNOWN]'));
 });
+
+test('the bundle carries the rule book and arranges receipts like arrange() does', { skip }, async () => {
+  const bundle = await import(bundleUrl.href);
+  const filing = bundle.openFiling();
+  assert.equal(filing.rule('R-BAL').rule, 'debits equal credits');
+  assert.deepEqual(filing.rule('R-BAL'), { id: 'R-BAL', source: 'engine', rule: 'debits equal credits' });
+  assert.equal(filing.rule('X-NOPE'), null);
+  assert.equal(bundle.RULES.rules.length, 23);
+  const receiptCard = {
+    type: 'receipt',
+    title: 'Receipt #6',
+    columns: structuredClone(capture.receipt.columns),
+    sections: [{ id: 'lines', label: 'Entry 6 — 2026-04-06', rows: [
+      { id: 'line_0', code: '1000', label: 'Cash', debit: 124550, credit: 0 },
+      { id: 'line_1', code: '4000', label: 'Sales', debit: 0, credit: 124550 },
+    ] }],
+  };
+  const viaBundle = await filing.arrange(structuredClone(receiptCard), 'month');
+  const direct = await arrange(structuredClone(receiptCard), getLayout(Object.values(bundle.OBJECTS), 'receipt', 'month'));
+  assert.equal(viaBundle.ok, true);
+  assert.ok(viaBundle.cites.includes('F-CARD'));
+  assert.equal(viaBundle.digest, direct.digest);
+});

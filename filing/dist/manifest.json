@@ -48,7 +48,7 @@
       "id": "client-a.receipt",
       "kind": "paper_layout",
       "file": "objects/client-a/receipt.json",
-      "sha256": "ab92b198813203dbe6d5be89073ccd5e200266b9e17a44e92c6cdb839ff066df"
+      "sha256": "19b92df4aadac6867461a2a9f93690c4c939cf61241c22aa325a9500bdab3cf4"
     },
     {
       "id": "client-a.relations",
@@ -67,7 +67,13 @@
       "kind": "paper_layout",
       "file": "objects/client-a/trial_balance.month.json",
       "sha256": "296ea55507c65954b8e43c4e528f7f8bb0b752d77b87b36d21f1a0e663dba539"
+    },
+    {
+      "id": "codex.rules",
+      "kind": "rules",
+      "file": "objects/codex/rules.json",
+      "sha256": "f112e54146f3ab794d330ae7710e5a0d28dbabf9c53debb4d27c29314476258f"
     }
   ],
-  "digest": "a02caa0921abb02ddee77e324083381fba662bc7e3182a8664bda8266975e714"
+  "digest": "888d48b9e2311eb6bf368818d51e511113c2f2bc3fc00f3885409abce2624c2b"
 }

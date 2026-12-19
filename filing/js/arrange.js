@@ -4,7 +4,9 @@
 // arrange() never adds, rounds, sums or recomputes money. A row or section the
 // layout does not list is kept and marked unlisted (rule C-UNKNOWN: never
 // guess, never hide); one the layout lists but the card lacks is reported in
-// plan.missing and never invented.
+// plan.missing and never invented. A layout section with rows_from 'card'
+// takes its rows and label from the card, in the card's order. Every plan
+// lists, in 'cites', the rule ids (filing/objects/codex/rules.json) it followed.
 import { canonicalJson, sha256Hex } from './filing-sdk.js';
 
 /** Deep copy of plain JSON data, so the plan never shares objects with the card. */
@@ -14,7 +16,7 @@ function copyData(value) {
 
 /** Builds a C-UNKNOWN failure. */
 function refuse(message) {
-  return { ok: false, errors: ['[C-UNKNOWN] ' + message] };
+  return { ok: false, errors: ['[C-UNKNOWN] ' + message], cites: ['C-UNKNOWN'] };
 }
 
 /** Copies a card row, putting the label and order (or unlisted) given. */
@@ -29,8 +31,8 @@ function placeRow(cardRow, label, order) {
 /**
  * Arranges an engine state card by a paper layout. Returns a Promise of the
  * plan (the digest uses Web Crypto, which is asynchronous):
- * { ok, paper, scale, title, period, columns, sections, missing, extra, layoutId, digest }
- * or { ok: false, errors }.
+ * { ok, paper, scale, title, period, columns, sections, missing, extra, layoutId, cites, digest }
+ * or { ok: false, errors, cites: ['C-UNKNOWN'] }.
  */
 export async function arrange(card, layout) {
   if (!layout || typeof layout !== 'object' || !Array.isArray(layout.sections)) return refuse('no layout given');
@@ -45,6 +47,8 @@ export async function arrange(card, layout) {
   const sections = [];
   const missing = [];
   const extra = [];
+  let unlisted = false;
+  let fromCard = false;
 
   for (const ls of layoutSections) {
     const cs = cardSections.get(ls.id);
@@ -53,6 +57,18 @@ export async function arrange(card, layout) {
       continue;
     }
     const cardRows = Array.isArray(cs.rows) ? cs.rows : [];
+    if (ls.rows_from === 'card') {
+      fromCard = true;
+      const section = {
+        id: ls.id,
+        label: cs.label,
+        order: ls.order,
+        rows: cardRows.map((cr, i) => placeRow(cr, cr.label, i + 1)),
+      };
+      if (Object.prototype.hasOwnProperty.call(cs, 'total')) section.total = copyData(cs.total);
+      sections.push(section);
+      continue;
+    }
     const byId = new Map(cardRows.map((r) => [r.id, r]));
     const listedRows = new Set(ls.rows.map((r) => r.id));
     const rows = [];
@@ -65,6 +81,7 @@ export async function arrange(card, layout) {
       if (listedRows.has(cr.id)) continue;
       rows.push(placeRow(cr, cr.label, null));
       extra.push({ section: ls.id, row: cr.id });
+      unlisted = true;
     }
     const section = { id: ls.id, label: ls.label, order: ls.order, rows };
     if (Object.prototype.hasOwnProperty.call(cs, 'total')) section.total = copyData(cs.total);
@@ -85,7 +102,13 @@ export async function arrange(card, layout) {
     if (Object.prototype.hasOwnProperty.call(cs, 'total')) section.total = copyData(cs.total);
     sections.push(section);
     extra.push({ section: cs.id });
+    unlisted = true;
   }
+
+  const cites = ['F-ORDER', 'F-PASS'];
+  if (unlisted) cites.push('F-UNLISTED', 'C-UNKNOWN');
+  if (missing.length > 0) cites.push('F-MISSING');
+  if (fromCard) cites.push('F-CARD');
 
   const plan = {
     ok: true,
@@ -98,6 +121,7 @@ export async function arrange(card, layout) {
     missing,
     extra,
     layoutId: layout.id,
+    cites,
   };
   try {
     plan.digest = await sha256Hex(canonicalJson(plan));

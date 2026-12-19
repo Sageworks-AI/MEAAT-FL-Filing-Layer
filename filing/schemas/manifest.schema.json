@@ -18,7 +18,7 @@
         "required": ["id", "kind", "file", "sha256"],
         "properties": {
           "id": { "type": "string", "minLength": 1 },
-          "kind": { "enum": ["paper_layout", "trace_lanes", "charts", "band", "relations"] },
+          "kind": { "enum": ["paper_layout", "trace_lanes", "charts", "band", "relations", "rules"] },
           "file": { "type": "string", "pattern": "^objects/.+\\.json$" },
           "sha256": { "type": "string", "pattern": "^[0-9a-f]{64}$" }
         }
