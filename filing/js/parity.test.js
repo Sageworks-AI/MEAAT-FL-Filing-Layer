@@ -3,7 +3,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
-import { canonicalJson, sha256Hex, classifyBand, relate } from './filing-sdk.js';
+import { canonicalJson, sha256Hex, manifestDigest, classifyBand, relate } from './filing-sdk.js';
 
 const filing = new URL('../', import.meta.url);
 const cases = JSON.parse(await readFile(new URL('tests/cases.json', filing), 'utf8'));
@@ -28,4 +28,17 @@ test('classify cases', () => {
 
 test('relate cases', () => {
   for (const c of cases.relate) assert.equal(relate(c.a, c.b), c.relation, JSON.stringify(c));
+});
+
+test('per-brain digests recompute from the object files', async () => {
+  const manifest = JSON.parse(await readFile(new URL('dist/manifest.json', filing), 'utf8'));
+  const byBrain = {};
+  for (const o of manifest.objects) {
+    const obj = JSON.parse(await readFile(new URL(o.file, filing), 'utf8'));
+    (byBrain[o.brain] ||= []).push(await sha256Hex(canonicalJson(obj)));
+  }
+  const got = {};
+  for (const [brain, hashes] of Object.entries(byBrain)) got[brain] = await manifestDigest(hashes);
+  assert.deepEqual(got, manifest.brains);
+  assert.deepEqual(Object.keys(got).sort(), ['a', 'shared']);
 });
