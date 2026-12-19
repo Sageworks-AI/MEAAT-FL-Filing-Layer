@@ -51,8 +51,15 @@
               }
             }
           },
-          "showTotal": { "type": "boolean" }
-        }
+          "showTotal": { "type": "boolean" },
+          "rows_from": {
+            "description": "Where the section's rows come from. 'layout' (the default): the rows listed here, in this order. 'card': the card's own rows, labels and order (rule F-CARD); rows must then be [].",
+            "enum": ["layout", "card"],
+            "default": "layout"
+          }
+        },
+        "if": { "required": ["rows_from"], "properties": { "rows_from": { "const": "card" } } },
+        "then": { "properties": { "rows": { "maxItems": 0 } } }
       }
     },
     "period_rule": {

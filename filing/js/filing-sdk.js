@@ -133,3 +133,23 @@ export function relate(a, b) {
   if (af <= bf && bc <= ac) return 'contains';
   return 'overlap';
 }
+
+/** Which part of the system each rule prefix belongs to. */
+export const RULE_PREFIXES = Object.freeze({ R: 'engine', C: 'client', F: 'filing' });
+
+/** The list of rules in a rule book ({ rules: [...] }) or a plain array. */
+function ruleList(rules) {
+  if (Array.isArray(rules)) return rules;
+  return rules && Array.isArray(rules.rules) ? rules.rules : [];
+}
+
+/** The sentence of a rule, or null if the rule book has no such id. */
+export function ruleText(rules, id) {
+  const found = ruleList(rules).find((r) => r && r.id === id);
+  return found ? found.rule : null;
+}
+
+/** A MindScript-style citation line: 'because R-BAL    debits 124550 = credits 124550'. */
+export function citeLine(rules, id, detail) {
+  return `because ${id.padEnd(9)}${detail || ruleText(rules, id)}`;
+}

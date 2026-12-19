@@ -35,7 +35,17 @@ REGISTRY = [
     ("client-a/charts.json", "chart.schema.json", "charts"),
     ("client-a/bands.example.json", "band.schema.json", "band"),
     ("client-a/relations.json", "relation.schema.json", "relations"),
+    ("codex/rules.json", "rule.schema.json", "rules"),
 ]
+
+# Objects whose shape has no "id" field get their manifest id here.
+FIXED_IDS = {"codex/rules.json": "codex.rules"}
+RULE_SOURCES = {"R": "engine", "C": "client", "F": "filing"}
+
+
+def object_id(rel, obj):
+    """The manifest id of an object: its own "id", or the fixed one for its file."""
+    return FIXED_IDS.get(rel) or obj["id"]
 
 
 def _check_numbers(value, where):
@@ -109,6 +119,14 @@ def rule_problems(obj, kind):
         words = [r["word"] for r in obj["relations"]]
         if len(set(words)) != len(words):
             problems.append(f"relation words repeat {words}")
+    elif kind == "rules":
+        ids = [r["id"] for r in obj["rules"]]
+        for dup in sorted({i for i in ids if ids.count(i) > 1}):
+            problems.append(f"rule id {dup} is used twice")
+        for r in obj["rules"]:
+            want = RULE_SOURCES.get(r["id"][:1])
+            if r["source"] != want:
+                problems.append(f"rule {r['id']} has source {r['source']!r}; its prefix needs {want!r}")
     return problems
 
 
@@ -154,7 +172,7 @@ def check_all():
             failures[rel] = problems
         else:
             loaded.append((rel, kind, obj))
-    ids = [obj["id"] for _, _, obj in loaded]
+    ids = [object_id(rel, obj) for rel, _, obj in loaded]
     for dup in sorted({i for i in ids if ids.count(i) > 1}):
         failures.setdefault("(all)", []).append(f"object id {dup} is used twice")
     return loaded, failures
@@ -164,7 +182,7 @@ def build_manifest(loaded):
     objects = []
     for rel, kind, obj in loaded:
         objects.append({
-            "id": obj["id"],
+            "id": object_id(rel, obj),
             "kind": kind,
             "file": "objects/" + rel,
             "sha256": sha256_hex(canonical_json(obj)),
@@ -198,7 +216,10 @@ SIBLING_IMPORT = re.compile(r"^import\s*\{[^}]*\}\s*from\s*'\./filing-sdk\.js';\
 FORBIDDEN = (re.compile(r"\bimport\b"), re.compile(r"node:"))
 
 OPEN_FILING = """
-/** The filing layer in one call: objects, manifest, layout(paper, scale) and arrange(card, scale). */
+/** The shared rule book (R- engine, C- client, F- filing). */
+export const RULES = OBJECTS['codex.rules'];
+
+/** The filing layer in one call: objects, manifest, rule(id), layout(paper, scale) and arrange(card, scale). */
 export function openFiling() {
   const list = Object.values(OBJECTS);
   const layout = (paper, scale) => getLayout(list, paper, scale);
@@ -206,10 +227,16 @@ export function openFiling() {
     objects: OBJECTS,
     manifest: MANIFEST,
     layout,
+    rule(id) {
+      const found = RULES.rules.find((r) => r.id === id);
+      return found ? { id: found.id, source: found.source, rule: found.rule } : null;
+    },
     async arrange(card, scale) {
       const type = card && card.type;
       const found = layout(type, scale);
-      if (!found) return { ok: false, errors: ['[C-UNKNOWN] no filing layout for ' + type + ' at scale ' + scale] };
+      if (!found) {
+        return { ok: false, errors: ['[C-UNKNOWN] no filing layout for ' + type + ' at scale ' + scale], cites: ['C-UNKNOWN'] };
+      }
       return arrange(card, found);
     },
   });
@@ -224,7 +251,7 @@ def bundle_body(loaded, manifest):
     arr, n = SIBLING_IMPORT.subn("", arr)
     if n != 1:
         raise ValueError("arrange.js: expected exactly one line taking names from ./filing-sdk.js")
-    objects = {obj["id"]: obj for _, _, obj in loaded}
+    objects = {object_id(rel, obj): obj for rel, _, obj in loaded}
     parts = [
         "// ---- filing/js/filing-sdk.js ----\n", sdk.rstrip("\n") + "\n\n",
         "// ---- filing/js/arrange.js ----\n", arr.rstrip("\n") + "\n\n",

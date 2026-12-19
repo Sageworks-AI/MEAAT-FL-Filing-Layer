@@ -1,0 +1,122 @@
+{
+  "format": "meaat-rules",
+  "version": 1,
+  "note": "The R- and C- sentences are copied byte-for-byte from the client repo's fixtures/codex.json (client main 81f348a). They must never be reworded here; the client repo checks they match in its next task.",
+  "rules": [
+    {
+      "id": "R-MEMO",
+      "source": "engine",
+      "rule": "memo required"
+    },
+    {
+      "id": "R-MIN",
+      "source": "engine",
+      "rule": "at least 2 lines"
+    },
+    {
+      "id": "R-MAX",
+      "source": "engine",
+      "rule": "at most 32 lines"
+    },
+    {
+      "id": "R-SIDE",
+      "source": "engine",
+      "rule": "each line has exactly one of debit or credit"
+    },
+    {
+      "id": "R-NEG",
+      "source": "engine",
+      "rule": "no negative amounts"
+    },
+    {
+      "id": "R-ACC",
+      "source": "engine",
+      "rule": "every account must exist"
+    },
+    {
+      "id": "R-BAL",
+      "source": "engine",
+      "rule": "debits equal credits"
+    },
+    {
+      "id": "R-ZERO",
+      "source": "engine",
+      "rule": "entry must have value"
+    },
+    {
+      "id": "R-REFS",
+      "source": "engine",
+      "rule": "refs values are text, number or yes/no"
+    },
+    {
+      "id": "R-REV",
+      "source": "engine",
+      "rule": "mistakes are reversed, never edited; a reversal cannot be reversed; an entry is reversed once"
+    },
+    {
+      "id": "R-CHAIN",
+      "source": "engine",
+      "rule": "each entry holds the hash of the one before (prevHash); verify fails if anything changes"
+    },
+    {
+      "id": "C-STATE",
+      "source": "client",
+      "rule": "a state holds 1 or 3 papers"
+    },
+    {
+      "id": "C-UNKNOWN",
+      "source": "client",
+      "rule": "anything not identified is labelled unknown, never guessed"
+    },
+    {
+      "id": "C-PLAN",
+      "source": "client",
+      "rule": "budget amounts are plans, not entries"
+    },
+    {
+      "id": "C-MIRROR",
+      "source": "client",
+      "rule": "the client never writes money; it only reads a verified bundle"
+    },
+    {
+      "id": "C-TWIN",
+      "source": "client",
+      "rule": "entries sharing date, item or amount are tagged as twins for review, never merged"
+    },
+    {
+      "id": "F-ORDER",
+      "source": "filing",
+      "rule": "the filing layer alone decides the order and labels of a paper; the client only draws"
+    },
+    {
+      "id": "F-PASS",
+      "source": "filing",
+      "rule": "amounts, totals and refs pass from the engine card untouched; the filing layer never computes money"
+    },
+    {
+      "id": "F-UNLISTED",
+      "source": "filing",
+      "rule": "a row or section the layout does not list is shown marked unlisted, never dropped"
+    },
+    {
+      "id": "F-MISSING",
+      "source": "filing",
+      "rule": "a row or section the layout expects but the card lacks is reported, never invented"
+    },
+    {
+      "id": "F-CARD",
+      "source": "filing",
+      "rule": "a section with rows from the card takes its rows and label from the card, in the card's order"
+    },
+    {
+      "id": "F-SEAL",
+      "source": "filing",
+      "rule": "the browser file carries the manifest digest and its body sha256; a copy that does not match is refused"
+    },
+    {
+      "id": "F-LAW",
+      "source": "filing",
+      "rule": "every object is defined once in JSON; Python and JavaScript must read it identically"
+    }
+  ]
+}
